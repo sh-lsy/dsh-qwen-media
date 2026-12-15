@@ -1,7 +1,7 @@
 {
   "name": "dsh-qwen-media",
-  "version": "1.2.1",
-  "description": "Token Plan image and video generation skill for DeepSeek Harness",
+  "version": "1.3.0",
+  "description": "Token Plan image, video, and speech generation skill for DeepSeek Harness",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -36,7 +36,9 @@
     "wan",
     "token-plan",
     "image-generation",
-    "video-generation"
+    "video-generation",
+    "tts",
+    "speech-synthesis"
   ],
   "repository": {
     "type": "git",

@@ -55,7 +55,7 @@ export function apply(ctx) {
       return {
         candidates: [{
           name: SKILL_NAME,
-          description: description ?? 'Token Plan image and video generation',
+          description: description ?? 'Token Plan image, video, and speech generation',
           invocation: { modelInvocable: true, userInvocable: true },
           provider: 'qwen-media',
           source: 'bundled',

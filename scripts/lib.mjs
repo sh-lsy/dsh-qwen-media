@@ -6,9 +6,10 @@ import os from 'node:os';
 import net from 'node:net';
 import tls from 'node:tls';
 
-export const VERSION = '1.2.1';
+export const VERSION = '1.3.0';
 export const IMAGE_MODELS = ['qwen-image-3.0-pro', 'wan2.7-image-pro', 'wan2.7-image'];
 export const VIDEO_MODELS = ['wan3.0-video', 'happyhorse-1.1-t2v', 'happyhorse-1.1-i2v', 'happyhorse-1.1-r2v'];
+export const AUDIO_MODELS = ['qwen-audio-3.0-tts-plus'];
 const KEY_NAMES = ['QWEN_TOKEN_PLAN_CN_API_KEY', 'QWEN_TOKEN_PLAN_API_KEY', 'TOKEN_PLAN_API_KEY'];
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', bmp: 'image/bmp', tif: 'image/tiff', tiff: 'image/tiff', gif: 'image/gif' };
 
@@ -332,13 +333,14 @@ export function ledgerStats(dir) {
   const file = path.join(dir, 'ledger.jsonl');
   const rows = [];
   try { for (const l of fs.readFileSync(file, 'utf8').split(/\r?\n/)) { if (l.trim()) rows.push(JSON.parse(l)); } } catch { /* empty */ }
-  const byModel = {}; let images = 0; let videoSeconds = 0; const videoByRes = {};
+  const byModel = {}; let images = 0; let videoSeconds = 0; let audioCharacters = 0; const videoByRes = {};
   for (const r of rows) {
     byModel[r.model] = (byModel[r.model] || 0) + 1;
     if (r.kind === 'image') images += (r.usage && r.usage.image_count) || (r.files || []).length || 0;
+    if (r.kind === 'audio') audioCharacters += (r.usage && r.usage.characters) || 0;
     if (r.kind === 'video') { const s = Number(r.seconds || (r.usage && r.usage.duration) || 0); videoSeconds += s; const k = r.resolution || (r.usage && r.usage.SR) || '?'; videoByRes[k] = (videoByRes[k] || 0) + s; }
   }
-  return { calls: rows.length, byModel, images, videoSeconds, videoByRes, ledger: file, note: 'Local estimate only; the Bailian console usage page is the billing source of truth.' };
+  return { calls: rows.length, byModel, images, videoSeconds, videoByRes, audioCharacters, ledger: file, note: 'Local estimate only; the Bailian console usage page is the billing source of truth.' };
 }
 
 // ---------- doctor / check ----------

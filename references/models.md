@@ -7,6 +7,7 @@
 | 中国站在订阅 Key | `sk-sp-` 开头；DSH 设置→模型→`qwen-token-plan-cn` 保存于 `~/.dsh/.credentials.yaml` refs |
 | 图像（同步/异步） | `POST {host}/api/v1/services/aigc/multimodal-generation/generation` |
 | 视频提交 | `POST {host}/api/v1/services/aigc/video-generation/video-synthesis` + 头 `X-DashScope-Async: enable` |
+| 语音合成（TTS） | `POST {host}/api/v1/services/audio/tts/SpeechSynthesizer`（同步） |
 | 任务查询 | `GET {host}/api/v1/tasks/{task_id}`（task_id 与结果 URL 均 24h 有效） |
 | host（cn，默认） | `https://token-plan.cn-beijing.maas.aliyuncs.com` |
 | host（intl，`--region intl`） | `https://token-plan.ap-southeast-1.maas.aliyuncs.com` |
@@ -41,6 +42,17 @@ happyhorse prompt ≤2500 中文字符/5000 非中文；wan prompt 见指南。
 请求体：`{model, input:{prompt, media?, audio_url?}, parameters:{resolution, ratio?, duration, watermark, prompt_extend, seed?, negative_prompt?}}`
 响应：提交 `output.task_id`；查询 `output.task_status`(PENDING/RUNNING/SUCCEEDED/FAILED/CANCELED/UNKNOWN) → `output.video_url`；usage 含 duration/SR/ratio。
 计费：按成功输出秒数×分辨率；**失败不计费**。
+
+## 语音合成（TTS，Token Plan）
+
+| 项 | 值 |
+|---|---|
+| 模型 | `qwen-audio-3.0-tts-plus`（个人版支持；2026-12 接口实测） |
+| 端点 | `POST {host}/api/v1/services/audio/tts/SpeechSynthesizer`（同步） |
+| 请求体 | `{model, input:{text, voice, format, sample_rate}}`；voice 默认 `longanhuan_v3.6`；format `mp3`(默认)/`wav`/`pcm`/`opus`；sample_rate 默认 22050 |
+| 响应 | `output.audio.url`（有时效，脚本立即下载）+ `usage.characters` |
+| 计费 | 按字符计费，消耗套餐 Credits；用量以 `usage.characters` 回报 |
+| 脚本 | `node scripts/audio.mjs --text <文本> [--voice …] [--format mp3] [--sample-rate 22050]` |
 
 ## 参考指代约定
 
@@ -78,3 +90,4 @@ happyhorse prompt ≤2500 中文字符/5000 非中文；wan prompt 见指南。
 - HappyHorse t2v/i2v/r2v：…/happyhorse-text-to-video-api-reference 、…/happyhorse-image-to-video-api-reference 、…/happyhorse-reference-to-video-api-reference
 - 个人版档位与模型清单：…/token-plan-personal-overview ；用量与额度：…/token-plan-usage-quota ；FAQ：…/token-plan-faq
 - 提示词指南：…/text-to-video-prompt
+- 语音合成：https://help.aliyun.com/zh/model-studio/token-plan-speech-synthesis

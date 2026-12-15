@@ -1,15 +1,15 @@
 ---
 name: dsh-qwen-media
-description: 调用阿里云百炼 Token Plan（qwen-token-plan-cn，sk-sp- Key，消耗套餐 Credits）生成图像与视频：文生图、图生图/图像编辑、连贯组图、文生视频、首帧图生视频、多参考生视频、音频口型同步、参考文件/网页生视频。用户说"生成图片/画一张/画图/文生图/编辑图片/换背景/组图/连环图/生成视频/文生视频/图生视频/让图动起来/参考生视频/配音/口型"或输入 /dsh-qwen-media 时使用。
-whenToUse: 任何项目会话中需要千问/万相/HappyHorse 图像或视频生成时；未指定模型先给能力对比引导选择，再让用户知情选择输出规格。
+description: 调用阿里云百炼 Token Plan（qwen-token-plan-cn，sk-sp- Key，消耗套餐 Credits）生成图像、视频与语音：文生图、图生图/图像编辑、连贯组图、文生视频、首帧图生视频、多参考生视频、音频口型同步、参考文件/网页生视频、文字转语音（TTS/朗读）。用户说"生成图片/画一张/画图/文生图/编辑图片/换背景/组图/连环图/生成视频/文生视频/图生视频/让图动起来/参考生视频/配音/口型/文字转语音/朗读/念一下"或输入 /dsh-qwen-media 时使用。
+whenToUse: 任何项目会话中需要千问/万相/HappyHorse 图像或视频生成、或文字转语音（TTS）时；未指定模型先给能力对比引导选择，再让用户知情选择输出规格；TTS 未指定音色时用默认音色并在结果中注明。
 metadata:
-  version: 1.2.1
+  version: 1.3.0
   homepage: https://github.com/sh-lsy/dsh-qwen-media
 ---
 
 # dsh-qwen-media
 
-Token Plan 图像/视频生成。所有调用消耗**套餐 Credits**（`sk-sp-` Key + token-plan 端点）。
+Token Plan 图像/视频/语音生成。所有调用消耗**套餐 Credits**（`sk-sp-` Key + token-plan 端点）。
 禁止改用按量计费 `sk-` Key 或 `dashscope.aliyuncs.com` 的 MCP/通用端点——那会另外扣钱。
 脚本零依赖（Node≥18）。`<base>` = 本技能基目录。**选型必读 `references/model-cards.md`**（能力卡：分辨率/横竖屏/时长/音频/参考/限制）。
 
@@ -36,6 +36,7 @@ Token Plan 图像/视频生成。所有调用消耗**套餐 Credits**（`sk-sp-`
 - 视频：① 画幅+分辨率：横屏720P(推荐)/横屏1080P/竖屏720P/竖屏1080P/方形1:1·720P（描述带成本：1080P≈720P×2.25）；② 时长：5s(推荐)/10s/15s/30s(仅wan3.0)。**选中 >10s 或 1080P 即视为确认，不再重复问**。有首帧时说明"比例将跟随首帧"。
 - 图像：① tier：1K/2K(推荐)/4K(仅wan-pro纯文生图)；② 画幅：1:1(推荐)/16:9横/9:16竖/3:4竖/4:3横；③ 张数：1(推荐)/2/4/6(仅qwen)。4K 或 n>1 选中即确认。
 - 未走 Q2 时的兜底门槛：视频>10s/1080P、图像n>1/4K 仍须 ask 确认。
+- 语音：仅 `qwen-audio-3.0-tts-plus`（无需 Q1 选型）；未指定音色用默认 `longanhuan_v3.6` 并在结果中注明，format 默认 mp3。
 
 ## 2. 提示词与参考保真
 
@@ -56,11 +57,12 @@ Token Plan 图像/视频生成。所有调用消耗**套餐 Credits**（`sk-sp-`
 `node "<base>/scripts/video.mjs" --model <id> --prompt <text> [--resolution 720P] [--ratio 16:9] [--duration 5] [--first-frame …] [--ref …] [--ref-video URL …] [--audio-url URL] [--media-file URL] [--media-link URL] [--negative …] [--seed N] [--no-extend|--extend]`
 续查/补下载：`node "<base>/scripts/video.mjs" --task <id>`（24h）。
 输入：DSH 附件路径(无扩展名亦可,魔数嗅探)/工作区路径/URL；图像自动 Base64(图≤10MB、视频帧≤20MB)；音频/文件/链接仅 URL。
+语音合成（TTS，同步，约数秒）：`node "<base>/scripts/audio.mjs" --text <文本> [--voice longanhuan_v3.6] [--format mp3] [--sample-rate 22050]`；输出 `<cwd>/qwen-media-output/qwen-audio-3.0-tts-plus_<stamp>.<format>`（format: mp3/wav/pcm/opus；默认音色 longanhuan_v3.6）。只支持 `qwen-audio-3.0-tts-plus`。`--dry-run` 可零成本预览请求。
 输出：`<cwd>/qwen-media-output/`（含 ledger.jsonl）。
 
 ## 4. 交付
 
-`present` 交付 png/mp4；图像内联展示；报告 usage + `--stats` 汇总（控制台为计费真源）。
+`present` 交付 png/mp4/mp3；图像内联展示；报告 usage + `--stats` 汇总（控制台为计费真源）。
 
 ## 5. 错误路由（全表 references/models.md）
 

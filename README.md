@@ -1,8 +1,8 @@
 # dsh-qwen-media
 
-DeepSeek Harness 用户级技能：在**任何项目**的会话中主动调用阿里云百炼 **Token Plan**（`qwen-token-plan-cn`）的图像/视频生成模型，消耗套餐 Credits（`sk-sp-` Key），Key 全程保密。
+DeepSeek Harness 用户级技能：在**任何项目**的会话中主动调用阿里云百炼 **Token Plan**（`qwen-token-plan-cn`）的图像/视频/语音生成模型，消耗套餐 Credits（`sk-sp-` Key），Key 全程保密。
 
-支持：文生图、图生图/图像编辑、多图融合、框选编辑、连贯组图、文生视频、首帧图生视频、多参考生视频（角色一致性）、音频口型同步、参考文件/网页生视频；尺寸/宽高比求解、官方提示词公式、零成本自检 `--doctor`、用量台账 `--stats`、任务断点续查、后台 job 模式、`/dsh-qwen-media` slash 调用。
+支持：文生图、图生图/图像编辑、多图融合、框选编辑、连贯组图、文生视频、首帧图生视频、多参考生视频（角色一致性）、音频口型同步、参考文件/网页生视频、文字转语音（TTS/朗读）；尺寸/宽高比求解、官方提示词公式、零成本自检 `--doctor`、用量台账 `--stats`、任务断点续查、后台 job 模式、`/dsh-qwen-media` slash 调用。
 
 ## 要求
 
@@ -57,9 +57,10 @@ git clone https://github.com/sh-lsy/dsh-qwen-media.git ~/.dsh/skills/dsh-qwen-me
 | 把这张图变成视频（附图） | 首帧图生视频 |
 | 让图1角色和图2角色对话（附2图） | r2v 多参考 + `[Image n]` 指代 |
 | 用这段音频对口型（音频URL） | wan3.0 audio_url |
+| 把这段文字读出来（或"朗读这句话"） | 文字转语音（qwen-audio-3.0-tts-plus），同步生成 mp3 |
 | /dsh-qwen-media 画一只猫 | slash 直接注入技能 |
 
-成本门槛：视频 >10s 或 1080P、图像 n>1 或 4K 会先向你确认。视频按输出秒数×分辨率计费，失败不计费；Credits 用尽会停止（不转按量）。
+成本门槛：视频 >10s 或 1080P、图像 n>1 或 4K 会先向你确认。视频按输出秒数×分辨率、图像按张×档位、语音按字符计费；失败不计费；Credits 用尽会停止（不转按量）。
 
 ## 模型能力速览
 
@@ -72,8 +73,9 @@ git clone https://github.com/sh-lsy/dsh-qwen-media.git ~/.dsh/skills/dsh-qwen-me
 | happyhorse-1.1-t2v | 480–1080P | 9比例含21:9 | 3–15s | 原生 | 无 | 对话表演短视频 |
 | happyhorse-1.1-i2v | 480–1080P | 随首帧 | 3–15s | — | 首帧1 | 静图动画化 |
 | happyhorse-1.1-r2v | 480–1080P | 9比例 | 3–15s | — | 1–9 | 角色跨镜头高一致 |
+| qwen-audio-3.0-tts-plus | 语音 mp3/wav/pcm/opus | — | 按文本 | 语音输出 | — | 文字转语音/朗读（默认 longanhuan_v3.6） |
 
-详见 `references/model-cards.md`（含像素表/限制/成本）。会话中未指定模型时会给出能力对比表引导选择，再让你知情选择画幅/分辨率/时长/张数（选择即成本确认）。
+详见 `references/model-cards.md`（含像素表/限制/成本）。会话中未指定模型时会给出能力对比表引导选择，再让你知情选择画幅/分辨率/时长/张数（选择即成本确认）。语音模型仅 `qwen-audio-3.0-tts-plus`，未指定音色时默认 `longanhuan_v3.6`。
 
 ## CLI 速览
 
@@ -90,6 +92,7 @@ node scripts/video.mjs --model happyhorse-1.1-i2v --prompt "…" --first-frame c
 node scripts/video.mjs --model happyhorse-1.1-r2v --prompt "[Image 1] 中的角色…" --ref r1.png --ref r2.png
 node scripts/video.mjs … --ratio 9:16 --out my-dir   # 竖屏与自定义输出目录
 node scripts/video.mjs --task <task_id>         # 断点续查/补下载（24h 内）
+node scripts/audio.mjs --text "你好，世界" --voice longanhuan_v3.6
 node scripts/image.mjs --stats                  # 本地用量台账汇总
 ```
 输出默认 `<当前工作目录>/qwen-media-output/`（含 `ledger.jsonl`）。设了 `HTTP(S)_PROXY` 时脚本走零依赖 CONNECT 隧道。
@@ -108,6 +111,7 @@ Key 只存在于脚本进程内存：不打印、不写文件、不进命令行�
 
 ## Changelog
 
+- 1.3.0：新增文字转语音（TTS）——`scripts/audio.mjs` 接入 Token Plan `qwen-audio-3.0-tts-plus`，支持 mp3/wav/pcm/opus 与默认音色 longanhuan_v3.6；台账汇总新增 `audioCharacters`。
 - 1.2.1：安装文档补齐——把 `dsh plugin --profile <x> add dsh-qwen-media` 放到首位，区分「插件安装（需重启）」与「技能 clone（免重启）」，并说明两者可共存。
 - 1.2.0：地域自动推断（只配国际站 Key 时自动用 ap-southeast-1，`--region` 可覆盖）；付费前输入预检（参考图最小边、prompt 超长警告，零成本拦截）；SKILL 增 Node 缺失回退指引；README CLI 补全 `--dry-run/--async/--last-frame/--out/--extend`；随仓库提供 `dsh.bundle` 清单，可用 `dsh plugin add` 安装。
 - 1.1.2：文档校准——wan3.0 帧率 30fps 经 usage.fps 实测确认写入能力卡。
