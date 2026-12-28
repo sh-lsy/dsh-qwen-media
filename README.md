@@ -6,7 +6,7 @@ DeepSeek Harness 用户级技能：在**任何项目**的会话中主动调用�
 
 ## 要求
 
-- DeepSeek Harness（web/desktop 默认挂载 skill 插件即可）
+- DeepSeek Harness（已验证 `dsh 0.4.0-rc.1`；`engines.dsh >= 0.2.0`；web/desktop 默认挂载 skill 插件即可）
 - Node.js ≥ 18（`node --version` 检查）
 - 阿里云百炼 Token Plan 订阅（个人版 Lite/Essential/Standard/Pro 均可；模型清单见 `references/models.md`）
 - 零 npm 依赖
@@ -108,6 +108,7 @@ Key 只存在于脚本进程内存：不打印、不写文件、不进命令行�
 
 ## Changelog
 
+- 1.2.2：兼容性文档更新——已验证宿主更新为 `dsh 0.4.0-rc.1`（插件加载、技能注册与脚本链路本地模拟验证，`engines.dsh >= 0.2.0`）；无代码与行为改动。
 - 1.2.1：安装文档补齐——把 `dsh plugin --profile <x> add dsh-qwen-media` 放到首位，区分「插件安装（需重启）」与「技能 clone（免重启）」，并说明两者可共存。
 - 1.2.0：地域自动推断（只配国际站 Key 时自动用 ap-southeast-1，`--region` 可覆盖）；付费前输入预检（参考图最小边、prompt 超长警告，零成本拦截）；SKILL 增 Node 缺失回退指引；README CLI 补全 `--dry-run/--async/--last-frame/--out/--extend`；随仓库提供 `dsh.bundle` 清单，可用 `dsh plugin add` 安装。
 - 1.1.2：文档校准——wan3.0 帧率 30fps 经 usage.fps 实测确认写入能力卡。
